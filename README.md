@@ -1,6 +1,6 @@
 # CAD Job Portal
 
-![CI](https://github.com/OWNER/CadJobPortal/actions/workflows/ci.yml/badge.svg)
+
 
 An ASP.NET Core web app for submitting CAD automation jobs, getting them approved, and running them.
 
