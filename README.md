@@ -1,6 +1,6 @@
 # CAD Job Portal
 
-
+![CI](https://github.com/CMattR-dev/CadJobPortal/actions/workflows/ci.yml/badge.svg)
 
 An ASP.NET Core web app for submitting CAD automation jobs, getting them approved, and running them.
 
@@ -29,7 +29,7 @@ SQLite (EF Core): approvers, users, roles      Audit trail: monthly JSONL files 
 You need the [.NET 10 SDK](https://dotnet.microsoft.com/download).
 
 ```
-git clone https://github.com/OWNER/CadJobPortal.git
+git clone https://github.com/CMattR-dev/CadJobPortal.git
 cd CadJobPortal
 dotnet run --project src/CadJobPortal
 ```
