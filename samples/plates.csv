@@ -1,0 +1,5 @@
+PartNumber,Recipe,LengthIn,WidthIn,ThicknessIn,FoldAngleDeg
+PL-1001,Plate_Standard,12,6,0.25,0
+PL-1002,Plate_Standard,18,6,0.25,0
+SM-2001,SheetMetal_Folded,10,4,0.125,90
+SM-2002,SheetMetal_Folded,14,4,0.125,45

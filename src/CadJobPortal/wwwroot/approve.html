@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="referrer" content="no-referrer">
+    <title>Job Approvals - CAD Job Portal</title>
+    <style>
+        :root {
+            --bg: #121212;
+            --panel: #18181B;
+            --card: #1E1E22;
+            --border: #2D2D30;
+            --accent: #512BD4;
+            --accent-hover: #673AB7;
+            --text: #FFFFFF;
+            --muted: #A0A0A5;
+            --ok: #81C784;
+            --ok-bg: #1B3D23;
+            --bad: #FF8A8A;
+            --bad-bg: #3D1C1C;
+            --warn: #FFC107;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', -apple-system, Roboto, sans-serif; font-size: 14px; }
+
+        header { height: 52px; background: #161619; border-bottom: 1px solid #252528; display: flex; align-items: center; justify-content: space-between; padding: 0 24px; }
+        .brand { font-weight: 700; letter-spacing: .8px; font-size: 14px; }
+        .brand span { margin-left: 12px; font-size: 10px; color: #D1C4E9; border: 1px solid var(--accent); background: rgba(81,43,212,.2); border-radius: 12px; padding: 3px 10px; }
+        #who { color: var(--muted); font-size: 12px; }
+
+        main { max-width: 1200px; margin: 0 auto; padding: 24px; display: grid; grid-template-columns: 420px 1fr; gap: 20px; }
+        @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+
+        h2 { font-size: 12px; color: var(--warn); letter-spacing: .6px; margin-bottom: 12px; }
+        .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 16px; }
+        .empty { color: var(--muted); padding: 24px 8px; text-align: center; }
+
+        .job { background: var(--card); border: 1px solid transparent; border-radius: 6px; padding: 12px; margin-bottom: 8px; cursor: pointer; }
+        .job:hover { border-color: #3A3A3D; }
+        .job.selected { border-color: var(--accent); background: #241B36; }
+        .job .top { display: flex; justify-content: space-between; gap: 8px; }
+        .job .id { color: #90CAF9; font-weight: 700; font-size: 12px; }
+        .job .file { margin-top: 4px; word-break: break-all; }
+        .job .meta { margin-top: 4px; color: var(--muted); font-size: 12px; }
+        .tag { font-size: 11px; padding: 1px 8px; border-radius: 10px; background: #2A2A2D; color: var(--muted); white-space: nowrap; }
+        .tag.Approved, .tag.Completed { background: var(--ok-bg); color: var(--ok); }
+        .tag.Rejected, .tag.Failed { background: var(--bad-bg); color: var(--bad); }
+
+        #detail h3 { font-size: 16px; margin-bottom: 4px; word-break: break-all; }
+        #detail .meta { color: var(--muted); font-size: 12px; margin-bottom: 14px; }
+        #viewer { height: 380px; background: #121214; border: 1px solid var(--border); border-radius: 6px; margin-bottom: 14px; display: flex; align-items: center; justify-content: center; color: var(--muted); overflow: hidden; }
+        textarea { width: 100%; min-height: 70px; background: #121214; color: var(--text); border: 1px solid #333338; border-radius: 4px; padding: 8px; font: inherit; resize: vertical; margin-bottom: 12px; }
+        .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+        button, .btn { border: 1px solid transparent; border-radius: 6px; padding: 10px 18px; font-weight: 600; font-size: 13px; cursor: pointer; font-family: inherit; text-decoration: none; display: inline-block; }
+        button:disabled { opacity: .5; cursor: default; }
+        .approve { background: var(--ok-bg); color: var(--ok); border-color: #2E7D32; }
+        .reject { background: var(--bad-bg); color: var(--bad); border-color: #5C2828; }
+        .btn { background: #2A2A2D; color: #E0E0E0; border-color: #3A3A3D; }
+        #msg { margin-top: 12px; font-size: 13px; min-height: 18px; }
+        #recent { margin-top: 20px; }
+
+        .fatal { max-width: 520px; margin: 80px auto; text-align: center; }
+        .fatal h1 { font-size: 20px; margin-bottom: 10px; }
+        .fatal p { color: var(--muted); line-height: 1.5; }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="brand">CAD JOB PORTAL <span>JOB APPROVALS</span></div>
+        <div id="who"></div>
+    </header>
+
+    <div id="fatal" class="fatal" hidden>
+        <h1>This approval link isn't working</h1>
+        <p id="fatal-text"></p>
+    </div>
+
+    <main id="app" hidden>
+        <section>
+            <div class="panel">
+                <h2>WAITING FOR YOUR APPROVAL</h2>
+                <div id="pending"></div>
+            </div>
+            <div class="panel" id="recent">
+                <h2>RECENT DECISIONS</h2>
+                <div id="recent-list"></div>
+            </div>
+        </section>
+
+        <section class="panel" id="detail">
+            <div class="empty" id="detail-empty">Select a job to review it.</div>
+            <div id="detail-body" hidden>
+                <h3 id="d-file"></h3>
+                <div class="meta" id="d-meta"></div>
+                <div id="viewer">No 3D preview for this file type.</div>
+                <textarea id="note" placeholder="Note (optional), e.g. reason for rejecting"></textarea>
+                <div class="actions">
+                    <button class="approve" id="btn-approve">✓ Approve</button>
+                    <button class="reject" id="btn-reject">✕ Reject</button>
+                    <a class="btn" id="btn-download" href="#">Download file</a>
+                </div>
+                <div id="msg"></div>
+            </div>
+        </section>
+    </main>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" integrity="sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/STLLoader.js" integrity="sha384-QF8EmP6pyNE+i7WmcltzC4ddzFVKDxfn5WD5gXyKTSE4SCw0R25TI+q0LUlnf7tq" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js" integrity="sha384-wagZhIFgY4hD+7awjQjR4e2E294y6J2HSnd8eTNc15ZubTeQeVRZwhQJ+W6hnBsf" crossorigin="anonymous"></script>
+    <script src="js/approve.js"></script>
+</body>
+</html>

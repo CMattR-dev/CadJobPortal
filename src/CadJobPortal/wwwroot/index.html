@@ -1,0 +1,287 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CAD Job Portal</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-dark: #121212;
+            --panel-bg: rgba(30, 30, 30, 0.95);
+            --card-bg: #252526;
+            --input-bg: #1E1E1E;
+            --accent-purple: #512BD4;
+            --accent-purple-hover: #673AB7;
+            --border-color: #333333;
+            --text-primary: #FFFFFF;
+            --text-secondary: #AAAAAA;
+            --status-success: #4CAF50;
+            --status-warning: #FFC107;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-primary);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+        }
+
+        /* Top Navigation Bar */
+        .top-navbar {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 48px;
+            background-color: #181818;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+            z-index: 20;
+        }
+
+        .brand-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 0.8px;
+            color: var(--text-primary);
+        }
+
+            .brand-title i {
+                color: var(--accent-purple);
+                font-size: 18px;
+            }
+
+        .system-badge {
+            background: rgba(81, 43, 212, 0.2);
+            border: 1px solid var(--accent-purple);
+            color: #B39DDB;
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-weight: 600;
+        }
+
+        /* Main Portal Container */
+        .portal-layout {
+            display: flex;
+            width: 100vw;
+            height: 100vh;
+            padding-top: 48px;
+        }
+
+        /* Sidebar Overlay Panel */
+        .sidebar-panel {
+            width: 380px;
+            background: var(--panel-bg);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            padding: 20px;
+            z-index: 10;
+            box-shadow: 5px 0 25px rgba(0,0,0,0.5);
+            backdrop-filter: blur(10px);
+        }
+
+        .section-header {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Status & Metric Cards */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .metric-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 12px;
+        }
+
+            .metric-card .title {
+                font-size: 11px;
+                color: var(--text-secondary);
+            }
+
+            .metric-card .value {
+                font-size: 16px;
+                font-weight: bold;
+                margin-top: 4px;
+                color: var(--status-success);
+            }
+
+        /* Form Controls */
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 15px;
+        }
+
+            .form-group label {
+                font-size: 12px;
+                font-weight: 600;
+                color: var(--text-secondary);
+            }
+
+        select, input[type="file"] {
+            background: var(--input-bg);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 10px;
+            font-size: 13px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+            select:focus, input[type="file"]:focus {
+                border-color: var(--accent-purple);
+            }
+
+        .btn-submit {
+            width: 100%;
+            height: 44px;
+            background: var(--accent-purple);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 13px;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: background 0.2s;
+        }
+
+            .btn-submit:hover {
+                background: var(--accent-purple-hover);
+            }
+
+            .btn-submit:disabled {
+                background: #333333;
+                color: #666666;
+                cursor: not-allowed;
+            }
+
+        #status-msg {
+            font-size: 12px;
+            padding: 10px;
+            background: var(--card-bg);
+            border-radius: 4px;
+            border-left: 3px solid var(--accent-purple);
+            color: var(--text-secondary);
+            word-break: break-word;
+        }
+
+        /* 3D WebGL Viewport Container */
+        #viewer-container {
+            flex-grow: 1;
+            height: 100%;
+            background: #121212;
+            position: relative;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Top Navigation Header -->
+    <header class="top-navbar">
+        <div class="brand-title">
+            <i class="fa-solid fa-cube"></i>
+            CAD JOB PORTAL <span class="system-badge">DEMO</span>
+        </div>
+        <div style="font-size: 12px; color: var(--text-secondary);">
+            <i class="fa-solid fa-server" style="color: var(--status-success);"></i> KESTREL PORTAL ACTIVE (PORT 8000)
+        </div>
+    </header>
+
+    <div class="portal-layout">
+        <!-- Sidebar Control Panel -->
+        <aside class="sidebar-panel">
+
+            <div>
+                <div class="section-header"><i class="fa-solid fa-chart-line"></i> Pipeline Metrics</div>
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <div class="title">Server State</div>
+                        <div class="value">ONLINE</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="title">Queue Protocol</div>
+                        <div class="value" style="color: #90CAF9;">REST / JSON</div>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <div class="section-header"><i class="fa-solid fa-cloud-arrow-up"></i> Submit Parameter Job</div>
+                <form id="upload-form">
+                    <div class="form-group">
+                        <label for="sourceSchema">Source Schema:</label>
+                        <select id="sourceSchema">
+                            <option value="CSV">CSV Data Source</option>
+                            <option value="TXT">TXT File Layout</option>
+                            <option value="EXCEL">EXCEL Workbook</option>
+                            <option value="JSON">JSON Parameter Payload</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="cadFile">Parameter/Asset File:</label>
+                        <input type="file" id="cadFile" required accept=".dwg,.dxf,.f3d,.f3z,.json,.ipt,.iam,.idw,.csv,.txt,.xlsx,.stl" />
+                    </div>
+
+                    <button type="submit" id="btnSubmit" class="btn-submit">
+                        <i class="fa-solid fa-paper-plane"></i> SUBMIT FOR APPROVAL
+                    </button>
+                </form>
+            </div>
+
+            <div>
+                <div class="section-header"><i class="fa-solid fa-terminal"></i> Telemetry & Status</div>
+                <div id="status-msg">Ready to transmit parameter execution payload.</div>
+            </div>
+
+        </aside>
+
+        <!-- Hardware-Accelerated 3D Mesh Canvas -->
+        <main id="viewer-container"></main>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" integrity="sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/STLLoader.js" integrity="sha384-QF8EmP6pyNE+i7WmcltzC4ddzFVKDxfn5WD5gXyKTSE4SCw0R25TI+q0LUlnf7tq" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js" integrity="sha384-wagZhIFgY4hD+7awjQjR4e2E294y6J2HSnd8eTNc15ZubTeQeVRZwhQJ+W6hnBsf" crossorigin="anonymous"></script>
+    <script src="js/cadViewer.js"></script>
+</body>
+</html>
